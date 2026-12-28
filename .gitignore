@@ -1,0 +1,37 @@
+# credenciales
+*.json
+.env
+*.pem
+*.key
+.gc/
+
+# terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+*.auto.tfvars
+crash.log
+
+# datos
+*.csv
+*.csv.gz
+*.parquet
+data/
+ny_taxi_postgres_data/
+ny_taxi_postgres_taxi/
+*_postgres_data/
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# sistema
+.vscode/
+.idea/
+.DS_Store
+*.swp

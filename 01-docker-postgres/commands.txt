@@ -1,0 +1,55 @@
+# Connection to pgadmin web, first, validate command, maybe it's not well wrote, the port it's local firts, intern it's second. 
+# We pull up the image at the last step, with volume we  specify where to store data
+docker run -it -e PGADMIN_EMAIL="admin@admin.com" -e PGADMIN_PASSWORD="root" -v pgadmin_data:/var/lib/pgadmin -p 8085:80 dpage/pgadmin4
+
+
+# Containers on the same network
+# POSTGRESQL
+docker run -it \
+-e POSTGRES_USER="root" \
+-e POSTGRES_PASSWORD="root" \
+-e POSTGRES_DB="ny_taxi" \
+-v ny_taxi_postgres_data:/var/lib/postgresql \
+-p 5434:5432 \
+--network=pg-network \
+postgres:18
+
+# PGADMIN
+docker run -it \
+-e PGADMIN_DEFAULT_EMAIL="admin@admin.com" \
+-e PGADMIN_DEFAULT_PASSWORD="root" \
+-v pgadmin_data:/var/lib/pgadmin \
+-p 8085:80 \
+--network=pg-network \
+--name pgadmin
+dpage/pgadmin14
+
+
+
+# Containerized Ingestion, In this case, es to populate the table, via containerized python script. 
+docker run -it \
+--network=pg-network \
+taxi_ingest:v001 \
+--pg-user=root \
+--pg-pass=root \
+--pg-host=pgdatabase \
+--pg-port=5432 \
+--pg-db=ny_taxi \
+--target-table=yellow_taxi-trips
+
+# usefuel, when the process it's not dead, and u want to restart it
+docker start <name>
+
+
+
+
+docker build -f pipeline/Dockerfile -t taxi_ingest:v001 .
+
+docker run -it --rm --network pipeline_default taxi_ingest:v001 --pg-host pgdatabase \
+  --url https://github.com/DataTalksClub/nyc-tlc-data/releases/download/yellow/yellow_tripdata_2021-01.csv.gz --target-table yellow_taxi_trips
+
+docker run -it --rm --network pipeline_default taxi_ingest:v001 --pg-host pgdatabase \
+  --url https://github.com/DataTalksClub/nyc-tlc-data/releases/download/green/green_tripdata_2019-09.csv.gz --target-table green_taxi_trips
+
+docker run -it --rm --network pipeline_default taxi_ingest:v001 --pg-host pgdatabase \
+  --url https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv --target-table zones

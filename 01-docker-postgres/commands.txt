@@ -53,3 +53,5 @@ docker run -it --rm --network pipeline_default taxi_ingest:v001 --pg-host pgdata
 
 docker run -it --rm --network pipeline_default taxi_ingest:v001 --pg-host pgdatabase \
   --url https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv --target-table zones
+# levantar postgres en contenedor
+docker run -it --rm   -e POSTGRES_USER="root"   -e POSTGRES_PASSWORD="root"   -e POSTGRES_DB="ny_taxi"   -v ny_taxi_postgres_data:/var/lib/postgresql   -p 5433:5432   postgres:18
